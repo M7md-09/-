@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار الكيمياء</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: #2c3e50;
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            margin-bottom: 10px;
+        }
+        
+        .intro-screen, .quiz-screen, .results-screen, .admin-screen {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .student-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        .question {
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .option {
+            padding: 12px 15px;
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .option:hover {
+            background-color: #e9ecef;
+        }
+        
+        .option.selected {
+            background-color: #d1ecf1;
+            border-color: #bee5eb;
+        }
+        
+        .correct {
+            background-color: #d4edda !important;
+            border-color: #c3e6cb !important;
+        }
+        
+        .incorrect {
+            background-color: #f8d7da !important;
+            border-color: #f5c6cb !important;
+        }
+        
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        
+        .feedback {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+        }
+        
+        .feedback.correct {
+            background-color: #d4edda;
+            color: #155724;
+            display: block;
+        }
+        
+        .feedback.incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 10px 20px;
+            background-color: #2c3e50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+            margin: 5px;
+        }
+        
+        button:hover {
+            background-color: #1a252f;
+        }
+        
+        button:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+        }
+        
+        .btn-teacher {
+            background-color: #9b59b6;
+        }
+        
+        .btn-teacher:hover {
+            background-color: #8e44ad;
+        }
+        
+        .progress {
+            margin-top: 20px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .results-item {
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .results-item.correct {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+        }
+        
+        .results-item.incorrect {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+        }
+        
+        .question-number {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .user-answer {
+            margin-top: 5px;
+        }
+        
+        .correct-answer {
+            margin-top: 5px;
+            font-weight: bold;
+        }
+        
+        .score {
+            text-align: center;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        
+        .student-info {
+            background-color: #e8f4fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border-right: 4px solid #3498db;
+        }
+        
+        .simple-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .simple-table th, .simple-table td {
+            padding: 10px;
+            text-align: right;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .simple-table th {
+            background-color: #2c3e50;
+            color: white;
+        }
+        
+        .simple-table tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .admin-actions {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .password-form {
+            background-color: #fff3cd;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+            border-right: 4px solid #ffc107;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            header, .intro-screen, .quiz-screen, .results-screen, .admin-screen {
+                padding: 15px;
+            }
+            
+            .question {
+                font-size: 1.1rem;
+            }
+            
+            .student-form {
+                grid-template-columns: 1fr;
+            }
+            
+            .simple-table {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>اختبار الكيمياء النهائي</h1>
+            <p>اختبار وحدة مقدمة في علم الكيمياء</p>
+            <div class="timer" id="timer">الوقت المتبقي: 60:00</div>
+        </header>
+        
+        <div class="intro-screen" id="introScreen">
+            <h2>مرحباً بك في اختبار الكيمياء</h2>
+            <p>يتكون هذا الاختبار من 50 سؤالاً في مجال الكيمياء.</p>
+            <p>مدة الاختبار: 60 دقيقة</p>
+            <p>ملاحظة: بعد اختيار إجابة لا يمكنك تغييرها</p>
+            
+            <div class="student-form">
+                <div class="form-group">
+                    <label for="studentName">اسم الطالب:</label>
+                    <input type="text" id="studentName" placeholder="أدخل اسم الطالب">
+                </div>
+                <div class="form-group">
+                    <label for="studentSection">رقم الشعبة:</label>
+                    <select id="studentSection">
+                        <option value="">اختر الشعبة</option>
+                        <option value="1">الشعبة 1</option>
+                        <option value="2">الشعبة 2</option>
+                        <option value="3">الشعبة 3</option>
+                        <option value="4">الشعبة 4</option>
+                        <option value="5">الشعبة 5</option>
+                        <option value="6">الشعبة 6</option>
+                        <option value="7">الشعبة 7</option>
+                    </select>
+                </div>
+            </div>
+            
+            <button id="startBtn">بدء الاختبار</button>
+            <button id="teacherBtn" class="btn-teacher">👨‍🏫 دخول المعلم </button>
+        </div>
+        
+        <div class="quiz-screen" id="quizScreen" style="display: none;">
+            <div class="student-info" id="studentInfo"></div>
+            <div class="question" id="question"></div>
+            <div class="options" id="options"></div>
+            <div class="feedback" id="feedback"></div>
+            <div class="controls">
+                <button id="prevBtn" disabled>السابق</button>
+                <button id="nextBtn">التالي</button>
+            </div>
+            <div class="progress" id="progress"></div>
+        </div>
+        
+        <div class="results-screen" id="resultsScreen" style="display: none;">
+            <div class="student-info" id="resultsStudentInfo"></div>
+            <h2>نتيجة الاختبار</h2>
+            <div class="score" id="score"></div>
+            <div id="resultsList"></div>
+            <button id="restartBtn">إعادة الاختبار</button>
+            <button id="newStudentBtn">طالب جديد</button>
+        </div>
+        
+        <div class="admin-screen" id="adminScreen" style="display: none;">
+            <h2>📊 لوحة متابعة الدرجات</h2>
+            
+            <div class="password-form">
+                <h3>🔐 تحقق المعلم</h3>
+                <p>أدخل كلمة المرور للوصول إلى الدرجات:</p>
+                <input type="password" id="teacherPassword" placeholder="أدخل كلمة المرور">
+                <button id="loginBtn">دخول</button>
+            </div>
+            
+            <div id="adminContent" style="display: none;">
+                <div class="admin-actions">
+                    <button id="exportDataBtn">💾 حفظ نسخة</button>
+                    <button id="clearDataBtn">🗑️ مسح الكل</button>
+                    <button id="backToTestBtn">🏠 العودة</button>
+                </div>
+                
+                <div id="studentsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // بيانات الأسئلة
+        const questions = [
+            {
+                question: "يهتم علم الكيمياء بدراسة:",
+                options: ["المادة", "الحرارة", "الضوء"],
+                correct: 0
+            },
+            {
+                question: "من الأمثلة على المواد الكيميائية النقية:",
+                options: ["ماء البحر", "الهيدروجين", "الخشب"],
+                correct: 1
+            },
+            {
+                question: "المادة الكيميائية لها تركيب:",
+                options: ["متغير", "ثابت", "غير منتظم"],
+                correct: 1
+            },
+            {
+                question: "يوجد غاز الأوزون في طبقة:",
+                options: ["الترويوسفير", "الستراتوسفير", "الميزوسفير"],
+                correct: 1
+            },
+            {
+                question: "المعدل الطبيعي لغاز الأوزون هو:",
+                options: ["100 DU", "200 DU", "300 DU"],
+                correct: 2
+            },
+            {
+                question: "يستخدم لقياس طبقة الأوزون:",
+                options: ["الأقمار الصناعية", "المطباف", "الطائرات"],
+                correct: 0
+            },
+            {
+                question: "مادة تعمل على تقليل سمك طبقة الأوزون:",
+                options: ["الأمونيا", "ثاني أكسيد الكربون", "مركبات الكلوروفلوروكربون"],
+                correct: 2
+            },
+            {
+                question: "المادة المستخدمة قديمًا في التبريد هي:",
+                options: ["الأمونيا", "النشا", "الملح"],
+                correct: 0
+            },
+            {
+                question: "مكتشف مركبات الكلوروفلوروكربون هو:",
+                options: ["توماس ميجلي", "والتر وايت", "جراهام"],
+                correct: 0
+            },
+            {
+                question: "تستخدم مركبات الكلوروفلوروكربون في:",
+                options: ["صناعة الثلاجات", "صناعة المنظفات", "صناعة الأصباغ"],
+                correct: 0
+            },
+            {
+                question: "الميثاق الذي ينظم استخدام مركبات الكلوروفلوروكربون هو:",
+                options: ["ميثاق مونتريال", "ميثاق فيينا", "ميثاق باريس"],
+                correct: 0
+            },
+            {
+                question: "ينكون ثقب الأوزون فوق القارة القطبية الجنوبية بسبب:",
+                options: ["الكلور والفلور", "الكلور واليود", "الكلور والبروم"],
+                correct: 0
+            },
+            {
+                question: "مقياس كمية المادة هو:",
+                options: ["الكتلة", "الكثافة", "الحجم"],
+                correct: 0
+            },
+            {
+                question: "مقياس كمية المادة الذي يتأثر بالجاذبية هو:",
+                options: ["الكتلة", "الوزن", "الكثافة"],
+                correct: 1
+            },
+            {
+                question: "كلما ارتفعنا عن سطح الأرض فإن الوزن:",
+                options: ["يقل", "يزداد", "ينقى ثابتًا"],
+                correct: 0
+            },
+            {
+                question: "العالم جوليان هيل اكتشف:",
+                options: ["الدايلون", "النايلون", "البلاستيك"],
+                correct: 1
+            },
+            {
+                question: "فرع الكيمياء الذي يدرس سرعة التفاعلات هو:",
+                options: ["الكيمياء الحرارية", "الكيمياء الفيزيائية", "الكيمياء العضوية"],
+                correct: 1
+            },
+            {
+                question: "الفرع الذي يهتم بتحديد مكونات المادة هو:",
+                options: ["الكيمياء التحليلية", "الكيمياء الحيوية", "الكيمياء البيئية"],
+                correct: 0
+            },
+            {
+                question: "دراسة الإلكترونات والروابط تحت مجال:",
+                options: ["الكيمياء الفيزيائية", "الكيمياء الذرية", "الكيمياء الحرارية"],
+                correct: 1
+            },
+            {
+                question: "الفرع الذي يهتم بتركيب المادة هو:",
+                options: ["الكيمياء الذرية", "الكيمياء البيئية", "الكيمياء التحليلية"],
+                correct: 0
+            },
+            {
+                question: "الطريقة العلمية هي:",
+                options: ["أسلوب منظم لحل المشكلات", "قانون ثابت", "نظرية علمية"],
+                correct: 0
+            },
+            {
+                question: "الفرضية يُعرّف بأنه:",
+                options: ["تفسير مؤقت لظاهرة", "قانون علمي", "حقيقة مثبتة"],
+                correct: 0
+            },
+            {
+                question: "القانون العلمي يصف:",
+                options: ["ما يحدث دون تفسير", "سبب الظاهرة", "نتائج التجربة"],
+                correct: 0
+            },
+            {
+                question: "النظرية العلمية تفسر:",
+                options: ["سبب حدوث الظواهر", "النتائج فقط", "الملاحظات"],
+                correct: 0
+            },
+            {
+                question: "البيانات الكمية يُعتبر عن:",
+                options: ["الأرقام", "الظواهر الرياضية", "الألوان"],
+                correct: 0
+            },
+            {
+                question: "البيانات النوعية تصف:",
+                options: ["الشكل واللون", "الألوان فقط", "الكميات"],
+                correct: 0
+            },
+            {
+                question: "من أدوات السلامة في المختبر:",
+                options: ["النظارات الواقية", "القفازات", "كلاهما"],
+                correct: 2
+            },
+            {
+                question: "من فوائد الكيمياء:",
+                options: ["تصنيع الأدوية", "الزراعة فقط", "دراسة الكواكب"],
+                correct: 0
+            },
+            {
+                question: "العلاقة بين الكيمياء والطب يتمثل في:",
+                options: ["تطوير الأدوية", "الجراحة", "التشخيص"],
+                correct: 0
+            },
+            {
+                question: "الكتلة تُقاس بوحدة:",
+                options: ["كيلوجرام", "نيوتن", "جول"],
+                correct: 0
+            },
+            {
+                question: "الوزن يُقاس بوحدة:",
+                options: ["كيلوجرام", "نيوتن", "لتر"],
+                correct: 1
+            },
+            {
+                question: "من مجالات الكيمياء:",
+                options: ["الصناعة والزراعة والطب", "الأدب والفن", "الرياضة"],
+                correct: 0
+            },
+            {
+                question: "الهدف من البحث التطبيقي هو:",
+                options: ["حل مشكلة محددة", "اكتشاف ظواهر جديدة", "تأليف كتب علمية"],
+                correct: 0
+            },
+            {
+                question: "قانون حفظ الكتلة ينص على أن:",
+                options: ["الكتلة لا تفنى ولا تُستحدث", "الكتلة تتغير", "الطاقة لا تُفنى"],
+                correct: 0
+            },
+            {
+                question: "من الأجهزة التي يستخدمها الكيميائي:",
+                options: ["مقياس الطيف", "الميكروفون", "العدسة المحدبة"],
+                correct: 0
+            },
+            {
+                question: "من صفات الكيميائي الناجح:",
+                options: ["الملاحظة الدقيقة", "التسرع", "الإهمال"],
+                correct: 0
+            },
+            {
+                question: "طبقة الأوزون تحمي الأرض من:",
+                options: ["الأشعة فوق البنفسجية", "الأشعة تحت الحمراء", "الضوء المرئي"],
+                correct: 0
+            },
+            {
+                question: "تقل كمية الأوزون عند:",
+                options: ["القطب الجنوبي", "خط الاستواء", "الصحراء الكبرى"],
+                correct: 0
+            },
+            {
+                question: "العلم الذي يفسر تركيب المادة وتغيرها هو:",
+                options: ["الكيمياء", "الفيزياء", "الجيولوجيا"],
+                correct: 0
+            },
+            {
+                question: "الطريقة العلمية تبدأ بـ:",
+                options: ["الملاحظة", "النتائج", "النظرية"],
+                correct: 0
+            },
+            {
+                question: "من أهم أهداف الكيمياء:",
+                options: ["فهم المادة وتفاعلاتها", "دراسة النجوم", "تعلم اللغات"],
+                correct: 0
+            },
+            {
+                question: "يعد الأوزون:",
+                options: ["غازًا مفيدًا في الغلاف الجوي", "مادة صلبة", "غازًا سامًا دائمًا"],
+                correct: 0
+            },
+            {
+                question: "يسهم علم الكيمياء في حماية البيئة عبر:",
+                options: ["تطوير مواد صديقة للبيئة", "زيادة الملوثات", "تجاهل النفايات"],
+                correct: 0
+            },
+            {
+                question: "فهم الكيمياء يساعد الإنسان على:",
+                options: ["تفسير الظواهر الطبيعية", "تجاهل العلوم الأخرى", "الاعتماد على الصدفة"],
+                correct: 0
+            }
+        ];
+
+        // عناصر DOM
+        const introScreen = document.getElementById('introScreen');
+        const quizScreen = document.getElementById('quizScreen');
+        const resultsScreen = document.getElementById('resultsScreen');
+        const adminScreen = document.getElementById('adminScreen');
+        const adminContent = document.getElementById('adminContent');
+        
+        const startBtn = document.getElementById('startBtn');
+        const teacherBtn = document.getElementById('teacherBtn');
+        const loginBtn = document.getElementById('loginBtn');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const newStudentBtn = document.getElementById('newStudentBtn');
+        const backToTestBtn = document.getElementById('backToTestBtn');
+        const exportDataBtn = document.getElementById('exportDataBtn');
+        const clearDataBtn = document.getElementById('clearDataBtn');
+        
+        const questionElement = document.getElementById('question');
+        const optionsElement = document.getElementById('options');
+        const feedbackElement = document.getElementById('feedback');
+        const progressElement = document.getElementById('progress');
+        const timerElement = document.getElementById('timer');
+        const scoreElement = document.getElementById('score');
+        const resultsListElement = document.getElementById('resultsList');
+        const studentInfoElement = document.getElementById('studentInfo');
+        const resultsStudentInfoElement = document.getElementById('resultsStudentInfo');
+        const studentsListElement = document.getElementById('studentsList');
+        
+        const studentNameInput = document.getElementById('studentName');
+        const studentSectionInput = document.getElementById('studentSection');
+        const teacherPasswordInput = document.getElementById('teacherPassword');
+
+        // متغيرات التطبيق
+        let currentQuestion = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+        let timeLeft = 60 * 60;
+        let timerInterval;
+        let quizCompleted = false;
+        let answeredQuestions = new Set();
+        let startTime;
+        let currentStudent = null;
+
+        // بيانات الطلاب
+        let studentsData = JSON.parse(localStorage.getItem('chemistryStudents')) || [];
+
+        // أحداث الأزرار
+        startBtn.addEventListener('click', startQuiz);
+        teacherBtn.addEventListener('click', showTeacherPanel);
+        loginBtn.addEventListener('click', loginAsTeacher);
+        prevBtn.addEventListener('click', showPreviousQuestion);
+        nextBtn.addEventListener('click', showNextQuestion);
+        restartBtn.addEventListener('click', restartQuiz);
+        newStudentBtn.addEventListener('click', newStudent);
+        backToTestBtn.addEventListener('click', backToTest);
+        exportDataBtn.addEventListener('click', exportData);
+        clearDataBtn.addEventListener('click', clearData);
+
+        function showTeacherPanel() {
+            introScreen.style.display = 'none';
+            adminScreen.style.display = 'block';
+            teacherPasswordInput.focus();
+        }
+
+        function loginAsTeacher() {
+            const password = teacherPasswordInput.value.trim();
+            
+            if (password === "m7md123") {
+                document.querySelector('.password-form').style.display = 'none';
+                adminContent.style.display = 'block';
+                loadStudentsList();
+            } else {
+                alert('❌ كلمة المرور غير صحيحة! حاول مرة أخرى.');
+                teacherPasswordInput.focus();
+            }
+        }
+
+        function backToTest() {
+            adminScreen.style.display = 'none';
+            introScreen.style.display = 'block';
+            teacherPasswordInput.value = '';
+            adminContent.style.display = 'none';
+            document.querySelector('.password-form').style.display = 'block';
+        }
+
+        function startQuiz() {
+            const studentName = studentNameInput.value.trim();
+            const studentSection = studentSectionInput.value;
+            
+            if (!studentName) {
+                alert('الرجاء إدخال اسم الطالب');
+                return;
+            }
+            
+            if (!studentSection) {
+                alert('الرجاء اختيار الشعبة');
+                return;
+            }
+            
+            currentStudent = {
+                name: studentName,
+                section: studentSection,
+                startTime: new Date(),
+                answers: new Array(questions.length).fill(null)
+            };
+            
+            introScreen.style.display = 'none';
+            quizScreen.style.display = 'block';
+            
+            updateStudentInfo();
+            startTimer();
+            showQuestion();
+        }
+
+        function showPreviousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion();
+            }
+        }
+
+        function showNextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                showQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            userAnswers = new Array(questions.length).fill(null);
+            timeLeft = 60 * 60;
+            quizCompleted = false;
+            answeredQuestions.clear();
+            
+            resultsScreen.style.display = 'none';
+            quizScreen.style.display = 'block';
+            
+            clearInterval(timerInterval);
+            timerElement.textContent = 'الوقت المتبقي: 60:00';
+            startTimer();
+            showQuestion();
+        }
+
+        function newStudent() {
+            currentStudent = null;
+            studentNameInput.value = '';
+            studentSectionInput.value = '';
+            
+            resultsScreen.style.display = 'none';
+            introScreen.style.display = 'block';
+        }
+
+        function updateStudentInfo() {
+            if (currentStudent) {
+                const infoHTML = `
+                    <strong>الطالب:</strong> ${currentStudent.name} | 
+                    <strong>الشعبة:</strong> ${currentStudent.section} | 
+                    <strong>وقت البدء:</strong> ${currentStudent.startTime.toLocaleTimeString()}
+                `;
+                studentInfoElement.innerHTML = infoHTML;
+                resultsStudentInfoElement.innerHTML = infoHTML;
+            }
+        }
+
+        function showQuestion() {
+            const question = questions[currentQuestion];
+            questionElement.textContent = `س ${currentQuestion + 1}: ${question.question}`;
+            
+            prevBtn.disabled = currentQuestion === 0;
+            nextBtn.textContent = currentQuestion === questions.length - 1 ? 'إنهاء الاختبار' : 'التالي';
+            
+            optionsElement.innerHTML = '';
+            const isAnswered = answeredQuestions.has(currentQuestion);
+            
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                
+                if (userAnswers[currentQuestion] === index) {
+                    optionElement.classList.add('selected');
+                    
+                    const isCorrect = index === question.correct;
+                    if (isCorrect) {
+                        optionElement.classList.add('correct');
+                    } else {
+                        optionElement.classList.add('incorrect');
+                    }
+                }
+                
+                if (isAnswered) {
+                    optionElement.classList.add('disabled');
+                } else {
+                    optionElement.addEventListener('click', () => selectOption(index));
+                }
+                
+                optionElement.textContent = option;
+                optionsElement.appendChild(optionElement);
+            });
+            
+            if (isAnswered) {
+                const isCorrect = userAnswers[currentQuestion] === question.correct;
+                feedbackElement.textContent = isCorrect ? 'إجابة صحيحة! أحسنت!' : 'إجابة خاطئة!';
+                feedbackElement.className = `feedback ${isCorrect ? 'correct' : 'incorrect'}`;
+            } else {
+                feedbackElement.className = 'feedback';
+                feedbackElement.textContent = '';
+            }
+            
+            progressElement.textContent = `سؤال ${currentQuestion + 1} من ${questions.length}`;
+        }
+
+        function selectOption(optionIndex) {
+            if (quizCompleted) return;
+            if (answeredQuestions.has(currentQuestion)) return;
+            
+            userAnswers[currentQuestion] = optionIndex;
+            if (currentStudent) {
+                currentStudent.answers[currentQuestion] = optionIndex;
+            }
+            answeredQuestions.add(currentQuestion);
+            
+            const options = optionsElement.querySelectorAll('.option');
+            const question = questions[currentQuestion];
+            const isCorrect = optionIndex === question.correct;
+            
+            options.forEach((option, index) => {
+                option.classList.add('disabled');
+                option.replaceWith(option.cloneNode(true));
+                if (index === question.correct) {
+                    option.classList.add('correct');
+                } else if (index === optionIndex && !isCorrect) {
+                    option.classList.add('incorrect');
+                }
+            });
+            
+            feedbackElement.textContent = isCorrect ? 'إجابة صحيحة! أحسنت!' : 'إجابة خاطئة!';
+            feedbackElement.className = `feedback ${isCorrect ? 'correct' : 'incorrect'}`;
+        }
+
+        function finishQuiz() {
+            clearInterval(timerInterval);
+            quizCompleted = true;
+            
+            const endTime = new Date();
+            const duration = Math.round((endTime - currentStudent.startTime) / 1000);
+            const minutes = Math.floor(duration / 60);
+            const seconds = duration % 60;
+            
+            // حفظ بيانات الطالب
+            if (currentStudent) {
+                currentStudent.endTime = endTime;
+                currentStudent.duration = duration;
+                currentStudent.score = calculateScore();
+                
+                studentsData.push({...currentStudent});
+                localStorage.setItem('chemistryStudents', JSON.stringify(studentsData));
+            }
+            
+            quizScreen.style.display = 'none';
+            resultsScreen.style.display = 'block';
+            
+            showResults(minutes, seconds);
+        }
+
+        function calculateScore() {
+            let correctCount = 0;
+            userAnswers.forEach((answer, index) => {
+                if (answer === questions[index].correct) {
+                    correctCount++;
+                }
+            });
+            return correctCount;
+        }
+
+        function showResults(minutes, seconds) {
+            const correctCount = calculateScore();
+            const scorePercentage = Math.round((correctCount / questions.length) * 100);
+            
+            scoreElement.innerHTML = `
+                <div style="font-size: 1.8rem; color: #2c3e50; margin-bottom: 10px;">
+                    ${correctCount}/${questions.length}
+                </div>
+                <div style="font-size: 1.2rem;">
+                    النسبة: ${scorePercentage}% | المدة: ${minutes} دقيقة و ${seconds} ثانية
+                </div>
+            `;
+            
+            resultsListElement.innerHTML = '';
+            userAnswers.forEach((answer, index) => {
+                const question = questions[index];
+                const isCorrect = answer === question.correct;
+                
+                const resultItem = document.createElement('div');
+                resultItem.className = `results-item ${isCorrect ? 'correct' : 'incorrect'}`;
+                
+                const questionNumber = document.createElement('div');
+                questionNumber.className = 'question-number';
+                questionNumber.textContent = `س ${index + 1}: ${question.question}`;
+                
+                const userAnswerDiv = document.createElement('div');
+                userAnswerDiv.className = 'user-answer';
+                userAnswerDiv.textContent = `إجابتك: ${answer !== null ? question.options[answer] : 'لم تجب'}`;
+                
+                const correctAnswerDiv = document.createElement('div');
+                correctAnswerDiv.className = 'correct-answer';
+                correctAnswerDiv.textContent = `الإجابة الصحيحة: ${question.options[question.correct]}`;
+                
+                resultItem.appendChild(questionNumber);
+                resultItem.appendChild(userAnswerDiv);
+                resultItem.appendChild(correctAnswerDiv);
+                
+                resultsListElement.appendChild(resultItem);
+            });
+        }
+
+        function startTimer() {
+            startTime = new Date();
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                
+                timerElement.textContent = `الوقت المتبقي: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    finishQuiz();
+                }
+            }, 1000);
+        }
+
+        function loadStudentsList() {
+            studentsData = JSON.parse(localStorage.getItem('chemistryStudents')) || [];
+            
+            if (studentsData.length === 0) {
+                studentsListElement.innerHTML = '<div style="text-align: center; padding: 20px; color: #666;">لا توجد درجات مسجلة بعد</div>';
+                return;
+            }
+            
+            let html = `
+                <table class="simple-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>اسم الطالب</th>
+                            <th>الشعبة</th>
+                            <th>الدرجة</th>
+                            <th>النسبة</th>
+                            <th>المدة</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            studentsData.forEach((student, index) => {
+                const percentage = Math.round((student.score / questions.length) * 100);
+                const durationMinutes = Math.floor(student.duration / 60);
+                const durationSeconds = student.duration % 60;
+                
+                html += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${student.name}</td>
+                        <td>${student.section}</td>
+                        <td><strong>${student.score}/${questions.length}</strong></td>
+                        <td>${percentage}%</td>
+                        <td>${durationMinutes}:${durationSeconds.toString().padStart(2, '0')}</td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table>';
+            studentsListElement.innerHTML = html;
+        }
+
+        function exportData() {
+            const dataStr = JSON.stringify(studentsData, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = 'درجات_الكيمياء.json';
+            link.click();
+        }
+
+        function clearData() {
+            if (confirm('هل أنت متأكد من مسح جميع الدرجات؟ لا يمكن التراجع عن هذا الإجراء.')) {
+                localStorage.removeItem('chemistryStudents');
+                studentsData = [];
+                loadStudentsList();
+                alert('تم مسح جميع الدرجات');
+            }
+        }
+    </script>
+</body>
+</html>
